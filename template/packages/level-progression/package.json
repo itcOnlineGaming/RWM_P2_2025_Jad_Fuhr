@@ -1,0 +1,17 @@
+{
+  "name": "@jadfuhr/level-progression",
+  "version": "0.1.0",
+  "description": "A reusable Svelte component for tracking user level progression based on study session analytics",
+  "type": "module",
+  "exports": {
+    ".": {
+      "svelte": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "svelte": "^4.0.0"
+  }
+}
