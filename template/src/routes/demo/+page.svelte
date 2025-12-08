@@ -1,12 +1,18 @@
 <script lang="ts">
-	import { LevelBar } from '@jadfuhr/level-progression';
-	import { levelStore } from '@jadfuhr/level-progression';
-	import { calculateExperienceGain, getRewardUnlockLevel } from '$lib/analytics/sessionAnalytics';
+	import { LevelBar, levelStore, claimedRewardsStore, getRewardUnlockLevel } from '@jadfuhr/level-progression';
+	import { calculateExperienceGain } from '$lib/analytics/sessionAnalytics';
 	import type { SessionData } from '$lib/analytics/sessionAnalytics';
 
 	let currentXP: number = 250;
 	let currentLevel: number = 1;
 	let unlockedRewards: string[] = [];
+
+	// Subscribe to the store
+	const unsubscribe = levelStore.subscribe((data) => {
+		currentXP = data.totalExperience;
+		currentLevel = data.level;
+		unlockedRewards = data.rewardsUnlocked;
+	});
 
 	const demoSessions: SessionData[] = [
 		{ duration: 30, isComplete: true, sessionsCompleted: 1, starsEarned: 2 },
@@ -16,10 +22,12 @@
 
 	function simulateSession(session: SessionData): void {
 		const xp = calculateExperienceGain(session);
-		currentXP += xp;
-		currentLevel = Math.floor(currentXP / 100) + 1;
-		unlockedRewards = getRewardUnlockLevel(currentLevel);
 		levelStore.addExperience(xp);
+	}
+
+	function restartDemo(): void {
+		levelStore.reset();
+		claimedRewardsStore.reset();
 	}
 
 	$: currentLevel = Math.floor(currentXP / 100) + 1;
@@ -31,7 +39,12 @@
 </svelte:head>
 
 <div class="demo-container">
-	<h1>Level Progression Demo</h1>
+	<div class="demo-header">
+		<h1>Level Progression Demo</h1>
+		<button class="restart-btn" on:click={restartDemo}>
+			↻ Restart Demo
+		</button>
+	</div>
 	<p>This is a standalone demo of the level progression component.</p>
 
 	<div class="level-display">
@@ -76,6 +89,34 @@
 		margin: 0 auto;
 	}
 
+	.demo-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 1rem;
+		gap: 1rem;
+	}
+
+	.demo-header h1 {
+		margin: 0;
+	}
+
+	.restart-btn {
+		padding: 0.5rem 1rem;
+		background-color: #ff6b6b;
+		color: white;
+		border: none;
+		border-radius: 0.25rem;
+		cursor: pointer;
+		white-space: nowrap;
+		font-weight: 600;
+		transition: background-color 0.3s ease;
+	}
+
+	.restart-btn:hover {
+		background-color: #ff5252;
+	}
+
 	.level-display {
 		margin: 2rem 0;
 	}
@@ -104,7 +145,7 @@
 		font-size: 0.875rem;
 	}
 
-	button {
+	.session-card button {
 		padding: 0.5rem 1rem;
 		background-color: #667eea;
 		color: white;
@@ -115,7 +156,7 @@
 		margin-left: 1rem;
 	}
 
-	button:hover {
+	.session-card button:hover {
 		background-color: #5568d3;
 	}
 

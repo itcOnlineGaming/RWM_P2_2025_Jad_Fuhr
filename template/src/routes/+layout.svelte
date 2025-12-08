@@ -9,6 +9,7 @@
 			<ul>
 				<li><a href="/">Home</a></li>
 				<li><a href="/demo">Demo</a></li>
+				<li><a href="/shop">Shop</a></li>
 			</ul>
 		</div>
 	</nav>

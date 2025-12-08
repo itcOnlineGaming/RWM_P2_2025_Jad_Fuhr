@@ -1,9 +1,16 @@
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import { sveltekit } from '@sveltejs/kit/vite';
+import path from 'path';
 
 export default defineConfig({
 	plugins: [sveltekit()],
+	// Allow Vite to serve files from the workspace "packages" folder (monorepo style)
+	server: {
+		fs: {
+			allow: [path.resolve(process.cwd(), 'packages')]
+		}
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
